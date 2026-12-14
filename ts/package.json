@@ -1,0 +1,17 @@
+{
+  "name": "bedrock-proctor-core",
+  "version": "0.1.0",
+  "description": "Zero-dependency proctor rule functions: zoom, device fingerprint, dedupe, severity",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": ["src"],
+  "scripts": {
+    "test": "node --experimental-strip-types --test test/*.test.ts"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.6"
+  }
+}
