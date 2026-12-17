@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS `task_queue` (
   `biz_key`        VARCHAR(128) NOT NULL COMMENT '业务幂等键，唯一',
   `task_type`      VARCHAR(48)  NOT NULL COMMENT '任务类型，由调用方自定义',
   `payload`        TEXT         NOT NULL COMMENT '任务参数，原样存储，序列化方式由调用方决定',
-  `status`         VARCHAR(16)  NOT NULL DEFAULT 'PENDING' COMMENT 'PENDING/RUNNING/SUCCEEDED/DEAD',
+  `status`         VARCHAR(16)  NOT NULL DEFAULT 'PENDING' COMMENT 'PENDING/RUNNING/SUCCEEDED/DEAD/CANCELLED',
   `attempt`        INT          NOT NULL DEFAULT 0 COMMENT '已尝试次数',
   `max_attempt`    INT          NOT NULL DEFAULT 5 COMMENT '最大尝试次数，超过转 DEAD',
   `lease_owner`    VARCHAR(64)  DEFAULT NULL COMMENT '当前领取者 worker id',

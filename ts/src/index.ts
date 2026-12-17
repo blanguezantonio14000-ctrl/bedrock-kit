@@ -49,6 +49,30 @@ export function deviceFingerprint(features: string): string {
   return (hex + hex + hex + hex).slice(0, 64);
 }
 
+/** 可插拔摘要函数：输入环境特征串，返回十六进制摘要。 */
+export type FingerprintHash = (features: string) => string | Promise<string>;
+
+/**
+ * 使用调用方注入的 hash 生成设备指纹，返回摘要原文。
+ * 零运行时依赖：hash 由调用方提供，本库不引入 crypto 实现。
+ */
+export async function deviceFingerprintWith(features: string, hash: FingerprintHash): Promise<string> {
+  if (typeof hash !== 'function') throw new TypeError('hash must be a function');
+  return await hash(features);
+}
+
+/**
+ * Web Crypto SHA-256 摘要（浏览器或 Node 19+ 全局 crypto.subtle）。
+ * 返回 64 位小写 hex；不可用时抛出 TypeError，调用方应回退到 deviceFingerprint。
+ */
+export async function cryptoSubtleFingerprint(features: string): Promise<string> {
+  const subtle = typeof globalThis !== 'undefined' ? globalThis.crypto?.subtle : undefined;
+  if (!subtle) throw new TypeError('crypto.subtle is unavailable in this runtime');
+  const bytes = new TextEncoder().encode(features);
+  const digest = await subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
 /** FNV-1a 64 位（用两个 32 位半字模拟，确定性）。 */
 function fnv1a64(s: string): bigint {
   let h = 0xcbf29ce484222325n;

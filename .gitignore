@@ -1,7 +1,10 @@
 target/
 node_modules/
+ts/dist/
+ts/dist-test/
 .env
 *.log
 .DS_Store
 .idea/
 .vscode/
+.workbuddy/

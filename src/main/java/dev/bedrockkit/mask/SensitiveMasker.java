@@ -22,20 +22,14 @@ public final class SensitiveMasker {
     private static final Pattern EMAIL = Pattern.compile("(?<!\\w)([A-Za-z0-9._%+-]+)@([A-Za-z0-9.-]+\\.[A-Za-z]{2,})");
     private static final Pattern ID_CARD = Pattern.compile("(?<!\\d)(\\d{17}[0-9Xx])(?!\\d)");
     private static final Pattern BANK_CARD = Pattern.compile("(?<!\\d)(\\d{16,19})(?!\\d)");
+    private static final Masker DEFAULT = new Masker();
 
     private SensitiveMasker() {
     }
 
     /** 对整段文本脱敏。null / 空串安全，原样返回。 */
     public static String redact(String text) {
-        if (text == null || text.isEmpty()) {
-            return text;
-        }
-        String out = ID_CARD.matcher(text).replaceAll(m -> maskKeep(m.group(1), 6, 4));
-        out = PHONE.matcher(out).replaceAll(m -> maskKeep(m.group(1), 3, 4));
-        out = BANK_CARD.matcher(out).replaceAll(m -> maskKeep(m.group(1), 4, 4));
-        out = EMAIL.matcher(out).replaceAll(m -> maskEmail(m.group(1), m.group(2)));
-        return out;
+        return DEFAULT.redact(text);
     }
 
     /** 姓名：保留姓，其余用 * 代替；单字姓名原样返回。 */

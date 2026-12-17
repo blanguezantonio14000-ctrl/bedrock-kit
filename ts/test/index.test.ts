@@ -5,11 +5,13 @@ import {
   AUTO_SUBMIT_SWITCH_THRESHOLD,
   dedupeBurst,
   deviceFingerprint,
+  deviceFingerprintWith,
+  cryptoSubtleFingerprint,
   isAbnormalZoom,
   overallSeverity,
   shouldAutoSubmit,
   zoomSeverity,
-} from '../src/index.ts';
+} from '../src/index.js';
 
 function ev(eventType: ProctorEvent['eventType'], ts: number, severity: ProctorEvent['severity'] = 'MID'): ProctorEvent {
   return { eventType, ts, severity, detail: {} };
@@ -56,4 +58,17 @@ test('整体严重度：任一 HIGH 即 HIGH', () => {
   assert.equal(overallSeverity([ev('BLUR', 1, 'MID')]), 'MID');
   assert.equal(overallSeverity([ev('BLUR', 1, 'MID'), ev('ZOOM', 2, 'HIGH')]), 'HIGH');
   assert.equal(overallSeverity([]), 'LOW');
+});
+
+test('可插拔 hash：注入的摘要函数被调用', async () => {
+  let seen = '';
+  const out = await deviceFingerprintWith('ua|feature', (s) => { seen = s; return 'abc123'; });
+  assert.equal(seen, 'ua|feature');
+  assert.equal(out, 'abc123');
+});
+
+test('crypto.subtle 摘要：Node 20+ 返回 64 位十六进制', async () => {
+  const out = await cryptoSubtleFingerprint('ua|feature');
+  assert.match(out, /^[0-9a-f]{64}$/);
+  assert.notEqual(out, await cryptoSubtleFingerprint('other'));
 });

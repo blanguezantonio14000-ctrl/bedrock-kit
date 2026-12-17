@@ -14,6 +14,7 @@ public final class TaskQueuePolicy {
     public static final String RUNNING = "RUNNING";
     public static final String SUCCEEDED = "SUCCEEDED";
     public static final String DEAD = "DEAD";
+    public static final String CANCELLED = "CANCELLED";
 
     public static final int DEFAULT_LEASE_SECONDS = 120;
     public static final int DEFAULT_BACKOFF_CAP_SECONDS = 300;
